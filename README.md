@@ -66,6 +66,36 @@ Alle Container haben `restart: unless-stopped`. (Wenn der Rechner schläft, läu
 - Ohne Gmail: `docker compose --profile test up -d` und `workflow.json` (Webhook + MailHog,
   Mails ansehen unter http://localhost:8025)
 
+## Auswertung
+
+Gemessen mit `docker compose exec classifier python evaluate.py` (reines ML-Modell, ohne LLM).
+
+| Daten | Umfang | Ergebnis |
+|---|---|---|
+| Kreuzvalidierung auf den Trainingsdaten (5-fach) | 40 Mails, je 10 pro Kategorie | 29 von 40 richtig (72 %) |
+| **Neue Testdaten** (nie trainiert) | **100 Mails, je 25 pro Kategorie** | **85 von 100 richtig (85 %)**, 95-%-Intervall ca. 77–91 % |
+
+Ergebnis auf den 100 Testmails je Kategorie:
+
+| Kategorie | Precision | Recall |
+|---|---|---|
+| Anfrage | 0,86 | 0,72 |
+| Beschwerde | 0,76 | 1,00 |
+| Rechnung | 0,96 | 0,88 |
+| Unklar | 0,87 | 0,80 |
+
+Mit der Sicherheitslogik (siehe `classifier.py`) werden 43 von 100 Mails sicher entschieden,
+davon 39 richtig (91 %). Die übrigen 57 werden zur menschlichen Prüfung markiert.
+
+**Grenzen:**
+- Alle Daten sind synthetisch und kurz; echte Mails sind vielfältiger. Die Kreuzvalidierung (72 %) zeigt, dass
+  das Modell mit nur 40 Trainingsmails noch wenig gelernt hat.
+- Die Testmenge wurde von 24 auf 100 Mails erweitert. Auf den ersten 24 Mails lag das Modell bei 22 von 24 richtig;
+  auf der größeren Menge sind es 85 von 100. Die größere Zahl ist belastbarer.
+- Die 76 neuen Testmails wurden mit KI-Unterstützung (Claude) geschrieben und vor der Auswertung festgelegt;
+  das Modell wurde danach nicht angepasst.
+- Das Hybrid-System (ML + LLM, `python evaluate.py --hybrid`) ist in dieser Tabelle nicht enthalten.
+
 ## Dateien
 
 | Datei | Zweck |
