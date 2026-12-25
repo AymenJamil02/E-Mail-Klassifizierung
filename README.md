@@ -28,6 +28,12 @@ Signale für mehrere Kategorien), entscheidet das lokale LLM als zweite Meinung.
 automatisch versendet**, sondern als Entwurf abgelegt. Das schützt vor
 Halluzinationen und Prompt-Injection.
 
+## Ergebnis
+
+22 von 24 Testmails richtig zugeordnet (ML-Modell ohne LLM, synthetische Testdaten).
+
+**Zeitraum:** seit 09/2026
+
 ## Voraussetzungen
 
 - Docker Desktop (bzw. Docker Engine + Compose v2)
